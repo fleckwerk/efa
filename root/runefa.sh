@@ -5,14 +5,22 @@
 # ##########################################
 check_online_update()
 {
-  for fnew in `find program -name '*.jar.new'`
+  for fnew in $(find program -name '*.jar.new')
   do
-    echo "[`date +%Y-%m-%d_%H:%M:%S` $PROG] found updated JAR file: $fnew"
-    forg=`echo "$fnew" | sed "s/.jar.new/.jar/"`
-    echo "[`date +%Y-%m-%d_%H:%M:%S` $PROG] copying $fnew to $forg"
-    cp ${fnew:?} ${forg:?}
-    rm ${fnew:?}
+    message "found updated JAR file: $fnew"
+    forg=$(echo "$fnew" | sed "s/.jar.new/.jar/")
+	message "copying $fnew to $forg"
+    cp "${fnew:?}" "${forg:?}"
+    rm "${fnew:?}"
   done
+}
+
+# ##########################################
+# Print message                            #
+# ##########################################
+message()
+{
+  echo "[$(date +%Y-%m-%d_%H:%M:%S) $PROG] $*"
 }
 
 # ##########################################
@@ -20,8 +28,8 @@ check_online_update()
 # ##########################################
 
 # change to efa directory
-cd `dirname $0`
-PROG=$0
+cd "$(dirname "$0")" || exit 1
+PROG="$0"
 
 # ##########################################
 # Get Arguments                            #
@@ -30,7 +38,7 @@ if [ $# -eq 0 ] ; then
   echo "usage: $PROG <mainclass> [arguments]"
   exit 1
 fi
-CLASSNAME=$1
+CLASSNAME="$1"
 
 # ##########################################
 # Classpath                                #
@@ -62,16 +70,13 @@ CP=$CP:program/plugins/commons-io.jar
 CP=$CP:program/plugins/commons-logging.jar
 CP=$CP:program/plugins/fop.jar
 CP=$CP:program/plugins/xmlgraphics-commons.jar
+CP=$CP:program/plugins/commons-codec.jar
 
 # EFA Flat Laf
-CP=$CP:program/plugins/flatlaf-3.6.jar
+CP=$CP:program/plugins/flatlaf-3.8.jar
 
 # JSON
 CP=$CP:program/plugins/json-20250517.jar
-
-# Weather Plugin
-CP=$CP:program/plugins/commons-codec.jar
-CP=$CP:program/plugins/signpost-core.jar
 
 # ##########################################
 # JVM Settings                             #
@@ -103,24 +108,24 @@ JVMOPTIONS="-Xmx$EFA_JAVA_HEAP -XX:NewSize=$EFA_NEW_SIZE -XX:MaxNewSize=$EFA_NEW
 EFA_JAVA_ARGUMENTS="$JVMOPTIONS -cp $CP"
 
 # Run Program
-if [ $EFA_VERBOSE ] ; then
-  echo "[`date +%Y-%m-%d_%H:%M:%S` $PROG] script running ..."
+if [ "$EFA_VERBOSE" ] ; then
+	message "script running ..."
 fi
 RC=99
 while [ $RC -ge 99 ]
 do
   check_online_update
-  if [ $EFA_VERBOSE ] ; then
-    echo "[`date +%Y-%m-%d_%H:%M:%S` $PROG] starting $CLASSNAME ..."
+  if [ "$EFA_VERBOSE" ] ; then
+	  message "starting $CLASSNAME ..."
   fi
   java $EFA_JAVA_ARGUMENTS "$@"
   RC=$?
-  if [ $EFA_VERBOSE ] ; then
-    echo "[`date +%Y-%m-%d_%H:%M:%S` $PROG] efa exit code: $RC"
+  if [ "$EFA_VERBOSE" ] ; then
+	  message "efa exit code: $RC"
   fi
 done
 
-if [ $EFA_VERBOSE ] ; then
-  echo "[`date +%Y-%m-%d_%H:%M:%S` $PROG] script finished."
+if [ "$EFA_VERBOSE" ] ; then
+	message "script finished."
 fi
 exit $RC

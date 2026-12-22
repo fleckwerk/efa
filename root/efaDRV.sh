@@ -1,3 +1,3 @@
 #!/bin/sh
 
-`dirname $0`/runefa.sh de.nmichael.efa.drv.Main $*
+"$(dirname "$0")"/runefa.sh de.nmichael.efa.drv.Main "$@"
